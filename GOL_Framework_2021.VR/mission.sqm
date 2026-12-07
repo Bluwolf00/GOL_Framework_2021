@@ -24,10 +24,10 @@ class EditorData
 	};
 	class Camera
 	{
-		pos[]={113.95098,74.145111,-0.71533513};
-		dir[]={0.0052921944,-0.59069294,0.80688107};
-		up[]={0.0038742782,0.80689394,0.59068209};
-		aside[]={0.99998105,1.3953468e-08,-0.0065587182};
+		pos[]={113.90433,74.145111,-7.8310595};
+		dir[]={0.0052921749,-0.59069192,0.80687982};
+		up[]={0.0038741552,0.80689716,0.59067923};
+		aside[]={0.99997848,0,-0.0065586725};
 	};
 };
 binarizationWanted=0;
@@ -59,7 +59,6 @@ addons[]=
 	"BettIR_NVG",
 	"ace_nightvision",
 	"ace_attach",
-	"Chemlight_WeightReduction",
 	"ace_chemlights",
 	"A3_Weapons_F_Items",
 	"ace_medical_treatment",
@@ -79,7 +78,6 @@ addons[]=
 	"A3_Air_F_Beta_Heli_Transport_02",
 	"Kimi_HMDs_Helos",
 	"Kimi_Weapons_Helos",
-	"AltMun_GatlingSoundOverhaul_Helo",
 	"ace_repair"
 };
 class AddonsMetaData
@@ -350,7 +348,7 @@ randomSeed=15706391;
 class ScenarioData
 {
 	author="Editor";
-	overviewText="Framework Version 4.0.0.181126";
+	overviewText="Framework Version 4.0.0.071226";
 	overViewPicture="\OKS_GOL_Misc\data\images\loadImage.jpg";
 	overViewPictureLocked="\OKS_GOL_Misc\data\images\loadImage.jpg";
 	loadScreen="\OKS_GOL_Misc\data\images\loadImage.jpg";
@@ -394,7 +392,7 @@ class CustomAttributes
 				class data
 				{
 					singleType="BOOL";
-					value=0;
+					value=1;
 				};
 			};
 		};
@@ -431,7 +429,7 @@ class CustomAttributes
 		};
 		nAttributes=1;
 	};
-	class Category2
+	class Category3
 	{
 		name="Multiplayer";
 		class Attribute0
@@ -606,7 +604,7 @@ class CustomAttributes
 		};
 		nAttributes=4;
 	};
-	class Category3
+	class Category4
 	{
 		name="Scenario";
 		class Attribute0
@@ -636,7 +634,7 @@ class CustomAttributes
 								singleType="ARRAY";
 								class value
 								{
-									items=987;
+									items=984;
 									class Item0
 									{
 										class data
@@ -8509,30 +8507,6 @@ class CustomAttributes
 											value="gol_weather_snowstormunitcoldeffects";
 										};
 									};
-									class Item984
-									{
-										class data
-										{
-											singleType="STRING";
-											value="ace_missileguidance_chaffeffectivenesscoef";
-										};
-									};
-									class Item985
-									{
-										class data
-										{
-											singleType="STRING";
-											value="ace_missileguidance_flareanglecoef";
-										};
-									};
-									class Item986
-									{
-										class data
-										{
-											singleType="STRING";
-											value="ace_missileguidance_flareeffectivenesscoef";
-										};
-									};
 								};
 							};
 						};
@@ -8543,7 +8517,7 @@ class CustomAttributes
 								singleType="ARRAY";
 								class value
 								{
-									items=987;
+									items=984;
 									class Item0
 									{
 										class data
@@ -35524,87 +35498,6 @@ class CustomAttributes
 											};
 										};
 									};
-									class Item984
-									{
-										class data
-										{
-											singleType="ARRAY";
-											class value
-											{
-												items=2;
-												class Item0
-												{
-													class data
-													{
-														singleType="SCALAR";
-														value=1.703622;
-													};
-												};
-												class Item1
-												{
-													class data
-													{
-														singleType="SCALAR";
-														value=1;
-													};
-												};
-											};
-										};
-									};
-									class Item985
-									{
-										class data
-										{
-											singleType="ARRAY";
-											class value
-											{
-												items=2;
-												class Item0
-												{
-													class data
-													{
-														singleType="SCALAR";
-														value=1.7;
-													};
-												};
-												class Item1
-												{
-													class data
-													{
-														singleType="SCALAR";
-														value=1;
-													};
-												};
-											};
-										};
-									};
-									class Item986
-									{
-										class data
-										{
-											singleType="ARRAY";
-											class value
-											{
-												items=2;
-												class Item0
-												{
-													class data
-													{
-														singleType="SCALAR";
-														value=1.7;
-													};
-												};
-												class Item1
-												{
-													class data
-													{
-														singleType="SCALAR";
-														value=1;
-													};
-												};
-											};
-										};
-									};
 								};
 							};
 						};
@@ -35684,7 +35577,7 @@ class Mission
 	class Intel
 	{
 		briefingName="Mission_Name";
-		overviewText="Framework Version 4.0.0.181126";
+		overviewText="Framework Version 4.0.0.071226";
 		resistanceWest=0;
 		timeOfChanges=1800.0002;
 		startWeather=0;
