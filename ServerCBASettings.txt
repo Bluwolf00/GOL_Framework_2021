@@ -594,6 +594,9 @@ force force diwako_dui_indicators_rangeLimit = 100;
 force force diwako_dui_indicators_show = false;
 force force diwako_dui_indicators_useACENametagsRange = false;
 
+// DUI - Squad Radar - Line Compass
+force force diwako_dui_linecompass_Enabled = false;
+
 // DUI - Squad Radar - Main
 force force diwako_dui_ace_hide_interaction = true;
 force force diwako_dui_colors = "standard";

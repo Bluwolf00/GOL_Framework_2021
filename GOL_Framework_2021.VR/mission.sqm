@@ -20,20 +20,21 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=19700;
+		nextID=18948;
 	};
 	class Camera
 	{
-		pos[]={110.34493,51.194866,-12.165221};
-		dir[]={0.005240716,-0.44811061,0.89396638};
-		up[]={0.0026271313,0.89397651,0.44810599};
-		aside[]={0.99998838,4.9125902e-08,-0.005862385};
+		pos[]={113.95098,74.145111,-0.71533513};
+		dir[]={0.0052921944,-0.59069294,0.80688107};
+		up[]={0.0038742782,0.80689394,0.59068209};
+		aside[]={0.99998105,1.3953468e-08,-0.0065587182};
 	};
 };
 binarizationWanted=0;
-sourceName="gol_framework_2021";
+sourceName="GOL_Framework_2021";
 addons[]=
 {
+	"Desert",
 	"A3_Characters_F",
 	"A3_Ui_F",
 	"A3_Modules_F_StrategicMap",
@@ -58,6 +59,7 @@ addons[]=
 	"BettIR_NVG",
 	"ace_nightvision",
 	"ace_attach",
+	"Chemlight_WeightReduction",
 	"ace_chemlights",
 	"A3_Weapons_F_Items",
 	"ace_medical_treatment",
@@ -77,6 +79,7 @@ addons[]=
 	"A3_Air_F_Beta_Heli_Transport_02",
 	"Kimi_HMDs_Helos",
 	"Kimi_Weapons_Helos",
+	"AltMun_GatlingSoundOverhaul_Helo",
 	"ace_repair"
 };
 class AddonsMetaData
