@@ -12,7 +12,7 @@ class EditorData
 	};
 	class ItemIDProvider
 	{
-		nextID=5834;
+		nextID=5836;
 	};
 	class MarkerIDProvider
 	{
@@ -20,21 +20,20 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=19580;
+		nextID=19700;
 	};
 	class Camera
 	{
-		pos[]={111.57784,87.106293,-11.442437};
-		dir[]={0.019272333,-0.63360572,0.77348244};
-		up[]={0.015782714,0.77364379,0.63342255};
-		aside[]={0.99973583,9.3488234e-07,-0.024912247};
+		pos[]={110.34493,51.194866,-12.165221};
+		dir[]={0.005240716,-0.44811061,0.89396638};
+		up[]={0.0026271313,0.89397651,0.44810599};
+		aside[]={0.99998838,4.9125902e-08,-0.005862385};
 	};
 };
 binarizationWanted=0;
 sourceName="gol_framework_2021";
 addons[]=
 {
-	"Desert",
 	"A3_Characters_F",
 	"A3_Ui_F",
 	"A3_Modules_F_StrategicMap",
@@ -59,7 +58,6 @@ addons[]=
 	"BettIR_NVG",
 	"ace_nightvision",
 	"ace_attach",
-	"Chemlight_WeightReduction",
 	"ace_chemlights",
 	"A3_Weapons_F_Items",
 	"ace_medical_treatment",
@@ -79,7 +77,6 @@ addons[]=
 	"A3_Air_F_Beta_Heli_Transport_02",
 	"Kimi_HMDs_Helos",
 	"Kimi_Weapons_Helos",
-	"GatlingSoundOverhaul_Helo",
 	"ace_repair"
 };
 class AddonsMetaData
@@ -431,7 +428,7 @@ class CustomAttributes
 		};
 		nAttributes=1;
 	};
-	class Category3
+	class Category2
 	{
 		name="Multiplayer";
 		class Attribute0
@@ -606,7 +603,7 @@ class CustomAttributes
 		};
 		nAttributes=4;
 	};
-	class Category4
+	class Category3
 	{
 		name="Scenario";
 		class Attribute0
@@ -37083,7 +37080,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -37338,7 +37335,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -37597,7 +37594,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -37780,7 +37777,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -37908,7 +37905,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38188,7 +38185,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38468,7 +38465,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38648,7 +38645,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38738,7 +38735,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38817,7 +38814,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38896,7 +38893,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -38975,7 +38972,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -39054,7 +39051,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -39133,7 +39130,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -41150,7 +41147,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
@@ -41952,7 +41949,7 @@ class Mission
 								class Attribute0
 								{
 									property="groupID";
-									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupID [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
+									expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 									class Value
 									{
 										class data
