@@ -1,41 +1,211 @@
-HOW TO USE THE UPDATE SCRIPTS
-==============================
+HOW TO UPDATE A MISSION TO FRAMEWORK 4
+======================================
 
-Pick the folder matching your current framework version and copy it into
-the ROOT of the mission you want to update. Then run run_update.bat.
+Always use the v4 folder. It updates BOTH old Framework 3 missions and
+existing Framework 4 missions - it detects which one by itself.
+(v3/ is legacy - do not use it.)
 
-  v4/   Framework 4 (current)
-  v3/   Framework 3 (legacy)
+QUICK START
+-----------
+Before you start:
+  - Get the latest GOL_FRAMEWORK_2021 (pull / download the repo).
+  - CLOSE the mission in 3DEN (Arma can stay open, but do not have the
+    mission loaded - saving it in 3DEN afterwards would undo the update).
+  - The mission must be saved NOT binarized:
+    3DEN > Attributes > General > untick "Binarize the Scenario File" > Save.
 
-Example:
-  Copy v4/ into COOP10_MyMission.Altis/
-  Run   COOP10_MyMission.Altis\v4\run_update.bat
-  Delete v4/ from the mission folder when done.
+1. Open your missions folder, usually:
+     Documents\Arma 3 - Other Profiles\<YourName>\missions\
+     (or Documents\Arma 3\missions\)
 
-BACKUP YOUR MISSION FOLDER BEFORE RUNNING.
+2. Copy the folder
+     GOL_FRAMEWORK_2021\UpdateScripts\v4
+   and paste it INSIDE the mission you want to update, next to mission.sqm:
 
-What the v4 script does:
-  Before deleting Modules\Gear, reads the selected BLUFOR/OPFOR/INDEP kits
-  from mission.sqm. After the FW4 CustomGear\ folder is copied, it replaces:
-    CustomGear\CUSTOM-W.sqf  (selected BLUFOR kit)
-    CustomGear\CUSTOM-E.sqf  (selected OPFOR kit)
-    CustomGear\CUSTOM-I.sqf  (selected INDEP kit)
-  DELETES and replaces: Gear\, Description.ext, version.hpp, Init.sqf
-  Also cleans up: Core\, Modules\, Scripts\ (FW3 leftovers, if present)
-  NOT touched: CustomGear\, spawnList.sqf, mission.sqm (updated in-place)
+     CO@10_MyMission.Altis\
+       mission.sqm
+       spawnList.sqf
+       ...
+       v4\                  <- pasted here
+         run_update.bat
 
-After the script finishes, paste from the FW4 template:
-  Gear\, CustomGear\, Description.ext, version.hpp, Init.sqf
+3. Double-click  v4\run_update.bat
 
-Then open the mission in 3DEN and use Configure Mission (GW validation). The
-default CBA addon options are applied from the GW addon; no settings file needs
-to be copied.
+4. FIRST TIME ONLY - it asks for the Framework 4 template folder.
+   It is the folder called  GOL_Framework_2021.VR  inside GOL_FRAMEWORK_2021:
+     ...\missions\GOL_FRAMEWORK_2021\GOL_Framework_2021.VR
+   If it shows a suggestion in [brackets], just press Enter.
+   Otherwise paste the full path (tip: open the folder in Explorer, click
+   the address bar, Ctrl+C) and press Enter.
+   It is remembered - you will not be asked again.
+
+5. It asks if you want a backup copy next to the mission folder.
+   Press Enter (= Yes, recommended) or N to skip it. See YOUR BACKUP.
+
+6. Read the plan on screen (mission name, detected version, steps) and
+   press Enter to start. Press Q to cancel - nothing is changed.
+
+7. Wait until it says "Summary". Check the line  Errors : 0
+   Press Enter to close (or L to open the log).
+
+8. Open the mission in 3DEN and save once.
+   After a Framework 3 migration also run Configure Mission (GW validation).
+
+9. Delete the v4 folder from the mission before you export it.
+   (Copy v4\Logs out first if you want to keep the logs.)
+
+Updating many missions: see UPDATE MANY MISSIONS AT ONCE below, or repeat
+steps 2, 3, 5-9 for each mission. Step 4 is only needed once, because the
+template folder is saved (see below).
+
+UPDATE MANY MISSIONS AT ONCE (BATCH)
+------------------------------------
+Paste v4 NEXT TO the missions instead of inside one:
+
+  missions\
+    CO@10_MissionA.Altis\
+    CO@20_MissionB.Malden\
+    CO@38_MissionC.Tanoa\
+    v4\                     <- pasted here
+      run_update.bat
+
+Double-click v4\run_update.bat. It finds every sister folder with a
+mission.sqm (".bak" folders and the template are ignored) and:
+  1. Asks the backup question ONCE - the answer is used for every mission.
+  2. Lists the missions with [x] and what will happen (Migrate / Refresh).
+     Binarized missions are shown as SKIPPED.
+       Enter     start
+       2,5       type numbers to untick / tick missions
+       A / N     select all / none
+       C         change the template folder
+       Q         quit - nothing is changed
+  3. Updates the missions one after another, each exactly like a single
+     run (own log in v4\Logs\Update_<date>_<mission>.log).
+  4. Shows a batch summary: one line per mission with errors / warnings
+     (also saved as v4\Logs\Batch_<date>.csv).
+Then open each updated mission in 3DEN and save once. v4 is not inside any
+mission, so nothing needs deleting before export.
+Tip: copy only the missions you want into an empty folder with v4 if you
+don't want to untick a long list.
+
+YOUR BACKUP
+-----------
+Before the plan is shown it asks:  Backup [Y/n]
+Yes (Enter) copies the whole mission to a folder next to it first:
+  CO@10_MyMission.Altis.bak
+(or CO@10_MyMission.Altis.<date_time>.bak if a .bak already exists).
+It is outside the mission, so it is never exported or packed.
+N skips it - only do that when the mission is in git or you have your own copy.
+Without a backup, a replaced old init.sqf is saved to v4\Logs\init_original_<date>.sqf.
+
+To undo the update:
+  1. Delete (or rename) the updated mission folder.
+  2. Rename  CO@10_MyMission.Altis.bak  back to  CO@10_MyMission.Altis
+When you are happy with the update you can delete the .bak folder.
+
+TROUBLESHOOTING
+---------------
+"No mission.sqm found in ..."
+  v4 was pasted in the wrong place. It must be directly inside the mission
+  folder (next to mission.sqm), not in the missions folder, not in v4\v4.
+
+"mission.sqm is binarized"
+  Open the mission in 3DEN, untick "Binarize the Scenario File"
+  (Attributes > General), save, close the mission and run again.
+
+"Not a Framework 4 template: ..."
+  The path you entered is not the GOL_Framework_2021.VR folder, or your
+  GOL_FRAMEWORK_2021 copy is outdated. Pull/download the latest and try again.
+
+"Saved template folder can't be used"
+  The framework folder was moved or deleted. Enter the new location.
+
+Wrong template folder saved
+  Press C at the start prompt and enter the right one,
+  or edit v4\UpdateSettings.json with Notepad.
+
+"Finished with errors"
+  Open the newest log in v4\Logs (lines marked ERROR say what failed).
+  Your untouched mission is in the .bak folder (if you said Yes to the
+  backup) - see "To undo the update".
+  Send the log to Oksman.
+
+The window closes instantly / nothing happens
+  Right-click run_update.bat > Run as administrator is NOT needed. Make sure
+  you are double-clicking the file inside the mission's v4 folder, and that
+  the whole v4 folder was copied (not just the .bat).
+
+TEMPLATE FOLDER SETTING
+-----------------------
+The answer from step 4 is saved to  v4\UpdateSettings.json  and also to
+GOL_FRAMEWORK_2021\UpdateScripts\v4\UpdateSettings.json, so every v4 copy you
+take from the framework already knows it. The file is personal (not part of
+the repo) - everyone gets asked once on their own PC.
+
+DETAILS - WHAT THE SCRIPT DOES
+------------------------------
+It detects the mission version by itself:
+
+  Framework 3 mission (no FW4 version.hpp) -> FULL MIGRATION
+    1. Backup (only if you said Yes)
+    2. Reads the selected BLUFOR/OPFOR/INDEP kits from mission.sqm and
+       stages them before Modules\ is deleted
+    3. Deletes Core\, Modules\, Gear\, Scripts\
+    4. Deletes Description.ext, missionSettings.sqf,
+       initPlayerLocal.sqf, script_Component.hpp, onPlayerRespawn.sqf,
+       version.hpp, PlatoonRoster.jpg, CurrentAddonOptionsImportSettings.txt
+       and every loadimage.jpg
+    5. Copies the FW4 template: Gear\, version.hpp,
+       Description.ext, CustomGear\ (only files that are missing)
+    6. Checks init.sqf (see INIT.SQF below)
+    7. Restores the staged kits as CustomGear\CUSTOM-W/E/I.sqf
+    8. Updates mission.sqm, spawnList.sqf, init.sqf and Description.ext
+       in place (legacy calls, classnames, briefing name, author)
+    9. Repairs text damaged by older updaters (see REPAIR below)
+   10. Obsolete mod sweep (v4\ObsoleteMods, see below)
+
+  Framework 4 mission -> REFRESH
+    1. Backup (only if you said Yes)
+    2. Deletes CurrentAddonOptionsImportSettings.txt
+    3. Replaces the core template files (Gear\, version.hpp, ...)
+       and adds missing CustomGear\ files
+    4. Checks init.sqf (see INIT.SQF below)
+    5. Repairs text damaged by older updaters (see REPAIR below)
+    6. Obsolete mod sweep
+
+  REPAIR: older updater versions broke special characters (a trademark
+  sign or dash turned into garbage like "a-hat, euro, ...") and renamed
+  settings such as oks_airstrike_bombcount to OKS_fnc_AirStrike_bombcount.
+  Both are fixed automatically in .sqm/.sqf/.hpp/.ext files.
+
+  Your files are never replaced: CustomGear\, spawnList.sqf, mission.sqm,
+  Description.ext (only replaced when migrating from Framework 3).
+
+INIT.SQF
+  Has the line "Initialization script for FW." at the top
+    -> it only holds your mission code (tasks, triggers...). KEPT.
+       When migrating, old script calls in it are rewritten to FW4.
+  Does not have that line
+    -> old framework init full of framework scripts. REPLACED with the
+       template init.sqf. The script shows a WARN: copy any mission code
+       (tasks etc.) back from init.sqf in the .bak folder by hand
+       (no backup: v4\Logs\init_original_<date>.sqf).
+
+Logs (v4\Logs\, one set per run):
+  Update_<timestamp>.log        readable, same as the screen
+  Update_<timestamp>.csv        every action as a row (Excel)
+  ObsoleteMods_<timestamp>.log  details from the obsolete mod sweep
+  Copy v4\Logs\ out before deleting v4/ if you want to keep them.
+
+Then open the mission in 3DEN and save once. After a migration also use
+Configure Mission (GW validation). The default CBA addon options are applied
+from the GW addon; no settings file needs to be copied.
 
 GEAR PORTING (FW3.1 -> FW4)
 -------------------------
 The updater temporarily stages the old faction kits, then restores them over
-the FW4 template's CUSTOM-W.sqf, CUSTOM-E.sqf and CUSTOM-I.sqf after you copy
-the CustomGear\ folder. No BLUFOR.sqf, OPFOR.sqf or INDEP.sqf files are created.
+the FW4 template's CUSTOM-W.sqf, CUSTOM-E.sqf and CUSTOM-I.sqf. No BLUFOR.sqf,
+OPFOR.sqf or INDEP.sqf files are created.
 
 The updater also changes the Framework 4 Gear addon options in mission.sqm:
 CUSTOM-W for BLUFOR, CUSTOM-E for OPFOR and CUSTOM-I for INDEP whenever that
@@ -43,3 +213,48 @@ side's selected legacy kit was restored. The migration overwrites the matching
 CUSTOM faction file once, so review the update log before rerunning it.
 
 Report any issues to Oksman.
+
+OBSOLETE MODS CLEANUP (v4/ObsoleteMods/)
+----------------------------------------
+Use this when a mission still depends on mods that were removed from the
+modset. It works on one mission or on a folder that contains many missions.
+The full v4 update runs it automatically as its last step; run it on its
+own for missions that do not need the framework update.
+
+Removed mods covered:
+  LHA (lordPeral), Milsim Structures, RHICC, USAF Mod - Fighters,
+  FPV Drone Crocus Enhanced, AI Paths, Chemlight Weight Reduction,
+  Munitions Armoury (everything starting with AltMun_ or ending with _AltMun),
+  Drongo's APS (DAPS), JSRS 2025, Blastcore VEP
+
+Run:
+  v4\ObsoleteMods\run_update.bat
+  Enter the target folder (or press Enter for the default), then choose
+  [A] Apply or [R] Report only (dry run).
+
+What it does:
+  mission.sqm (must be saved NON-binarized)
+    - Replaces obsolete vehicles with vanilla classes (A-10 -> A-164,
+      F-22/F-35 -> Black Wasp II, RHICC -> Speedboat Minigun,
+      Crocus FPV -> AR-2 Darter) and clears their pylon loadouts
+    - Deletes objects with no vanilla equivalent (LHA, Milsim Structures,
+      AI Paths) incl. their sync/crew links, and renumbers the entities
+    - Removes the mods from addons[] and AddonsMetaData
+  *.sqf / *.hpp / *.ext / ...
+    - Replaces classnames (spawn lists, loadouts, presets)
+    - Deletes ["Land_Bro_...",[pos],...] entries from object lists
+  Every changed file is backed up to v4\ObsoleteMods\Backups\<timestamp>\.
+
+Logs (v4\ObsoleteMods\Logs\, one pair per run, older runs are kept):
+  ObsoleteMods_<timestamp>_<Apply|Report>.log
+    One line per change: file:line, object variable name, id, classname
+    old -> new, layer, map position, role. Ends with a per-mission table.
+  ObsoleteMods_<timestamp>_<Apply|Report>.csv
+    Same changes as rows (opens in Excel; filter on Mission / Action).
+  Actions: REPLACE, DELETE, UNLINK, ADDON, TEXT-REPLACE, LIST-DELETE,
+  SAVED, MANUAL (left in place - check by hand), SKIP, ERROR.
+
+Classnames and replacements live in v4\ObsoleteMods\ObsoleteClassnames.psd1.
+Add new removed mods there; no script changes are needed.
+
+Afterwards open each mission in 3DEN and save once.

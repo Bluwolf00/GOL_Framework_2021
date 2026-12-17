@@ -17,21 +17,11 @@ if ($MissionDir) {
     }
 }
 
-if (-not $LogFile) {
-    $LogFile = Join-Path $ScriptDir "undo_log.txt"
-} elseif (-not [System.IO.Path]::IsPathRooted($LogFile)) {
+if ($LogFile -and -not [System.IO.Path]::IsPathRooted($LogFile)) {
     $LogFile = Join-Path $MissionDir $LogFile
 }
 
-function Log-Message {
-    param([string]$Message)
-
-    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - $Message"
-    Write-Host $line
-    if ($LogFile) {
-        Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
-    }
-}
+. (Join-Path $ScriptDir 'Common.ps1')
 
 function Get-SelectedGearKit {
     param(
@@ -57,6 +47,10 @@ function Get-SelectedGearKit {
 
     return $valueMatch.Groups['Kit'].Value
 }
+
+# Start clean so kits staged for another mission (batch run) can never leak into this one.
+$staleStaging = Join-Path $ScriptDir "SelectedGearBackups"
+if (Test-Path -LiteralPath $staleStaging) { Remove-Item -LiteralPath $staleStaging -Recurse -Force }
 
 $missionSqmPath = Join-Path $MissionDir "mission.sqm"
 if (-not (Test-Path -LiteralPath $missionSqmPath -PathType Leaf)) {

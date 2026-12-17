@@ -20,18 +20,18 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=18978;
+		nextID=19008;
 	};
 	class Camera
 	{
-		pos[]={113.90433,74.145111,-7.8310595};
+		pos[]={113.82444,82.752495,-19.995907};
 		dir[]={0.0052921749,-0.59069192,0.80687982};
 		up[]={0.0038741552,0.80689716,0.59067923};
 		aside[]={0.99997848,0,-0.0065586725};
 	};
 };
 binarizationWanted=0;
-sourceName="GOL_Framework_2021";
+sourceName="gol_framework_2021";
 addons[]=
 {
 	"Desert",

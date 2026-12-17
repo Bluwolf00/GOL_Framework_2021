@@ -1,6 +1,6 @@
 # Process-MissionFiles.ps1  (Framework 4)
 # Processes mission.sqm, spawnList.sqf and other retained files in-place.
-# Description.ext is NOT processed here - it is deleted by Clean-Files and pasted fresh from the FW4 template.
+# Description.ext (freshly copied from the FW4 template) gets BRIEFING_NAME + author filled in.
 param(
     [string]$LogFile,
     [string]$MissionDir
@@ -17,35 +17,20 @@ if ($MissionDir) {
 }
 Set-Location $MissionDir
 
-if (-not $LogFile) {
-    $LogFile = Join-Path $MissionDir "undo_log.txt"
-} elseif (-not [System.IO.Path]::IsPathRooted($LogFile)) {
+if ($LogFile -and -not [System.IO.Path]::IsPathRooted($LogFile)) {
     $LogFile = Join-Path $MissionDir $LogFile
 }
 
-function Log-Message {
-    param([string]$msg)
-    $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    $line = "$timestamp - $msg"
-    Write-Host $line
-    if ($LogFile) {
-        try {
-            Add-Content -Path $LogFile -Value $line -Encoding UTF8 -ErrorAction Stop
-        } catch {
-            Write-Warning "Failed to write log file: $($_.Exception.Message)"
-        }
-    }
-}
+. (Join-Path $ScriptDir 'Common.ps1')
 
 Log-Message "Starting mission processing in: $MissionDir"
-Log-Message "Log file: $LogFile"
 
 # === Files to process ===
 $missionSqmPath = Join-Path $MissionDir "mission.sqm"
 $descExtPath = Join-Path $MissionDir "Description.ext"
 $extraFiles = @(
     "spawnList.sqf",
-    "spawnlist.sqf"
+    "init.sqf"
 ) # Add more .sqf files here if needed
 
 # === Load files ===
@@ -53,12 +38,16 @@ if (-not (Test-Path $missionSqmPath)) {
     Log-Message "Error: mission.sqm not found. Aborting."
     exit 1
 }
-$missionContent = Get-Content $missionSqmPath -Raw
+$missionFile = Read-GolText $missionSqmPath
+$missionContent = $missionFile.Text
 Log-Message "Loaded mission.sqm"
 
 $descContent = ""
+$descBom = $false
 if (Test-Path $descExtPath) {
-    $descContent = Get-Content $descExtPath -Raw
+    $descFile = Read-GolText $descExtPath
+    $descContent = $descFile.Text
+    $descBom = $descFile.Bom
     Log-Message "Loaded Description.ext"
 } else {
     Log-Message "Warning: Description.ext not found."
@@ -68,7 +57,7 @@ $extraFileContents = @{}
 foreach ($file in $extraFiles) {
     $path = Join-Path $MissionDir $file
     if (Test-Path $path) {
-        $extraFileContents[$file] = Get-Content $path -Raw
+        $extraFileContents[$file] = Read-GolText $path
     } else {
         Log-Message "Warning: $file not found."
     }
@@ -250,7 +239,11 @@ $replacements = @(
 
 function Replace-AllStringsCaseInsensitive($content, $replacements) {
     foreach ($rep in $replacements) {
-        $content = [regex]::Replace($content, [regex]::Escape($rep.From), [System.Text.RegularExpressions.MatchEvaluator]{ $rep.To }, "IgnoreCase")
+        # Whole identifiers only: 'OKS_AirStrike' must not hit 'oks_airstrike_bombcount'.
+        $pattern = [regex]::Escape($rep.From)
+        if ($rep.From -match '^\w') { $pattern = '(?<!\w)' + $pattern }
+        if ($rep.From -match '\w$') { $pattern = $pattern + '(?!\w)' }
+        $content = [regex]::Replace($content, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ $rep.To }, "IgnoreCase")
     }
     return $content
 }
@@ -326,89 +319,6 @@ function Convert-LegacyServiceHelipads {
     }
 
     return @{ Content = $Content; Count = $convertedCount }
-}
-
-function Remove-ObsoleteEdenModules {
-    param([string]$Content)
-
-    $obsoleteModuleTypes = @("DAPS_AssignAPS", "DAPS_Options")
-    $itemMatches = [regex]::Matches($Content, '(?m)class\s+Item\d+\s*\{')
-    $removedCount = 0
-
-    # Process from the end so removing an item never invalidates earlier offsets.
-    for ($matchIndex = $itemMatches.Count - 1; $matchIndex -ge 0; $matchIndex--) {
-        $itemMatch = $itemMatches[$matchIndex]
-        $openingBraceIndex = $Content.IndexOf('{', $itemMatch.Index)
-        $depth = 0
-        $closingBraceIndex = -1
-        for ($charIndex = $openingBraceIndex; $charIndex -lt $Content.Length; $charIndex++) {
-            if ($Content[$charIndex] -eq '{') { $depth++ }
-            if ($Content[$charIndex] -eq '}') {
-                $depth--
-                if ($depth -eq 0) {
-                    $closingBraceIndex = $charIndex
-                    break
-                }
-            }
-        }
-        if ($closingBraceIndex -lt 0) { continue }
-
-        $itemBlock = $Content.Substring($itemMatch.Index, $closingBraceIndex - $itemMatch.Index + 1)
-        $isObsolete = $obsoleteModuleTypes | Where-Object {
-            $itemBlock -match ('(?m)^\s*type\s*=\s*"' + [regex]::Escape($_) + '"\s*;')
-        }
-        if ($isObsolete) {
-            $Content = $Content.Remove($itemMatch.Index, $itemBlock.Length)
-            $removedCount++
-        }
-    }
-
-    if ($removedCount -eq 0) {
-        return @{ Content = $Content; Count = 0 }
-    }
-
-    # DAPS modules are placed directly in `class Entities` or legacy `class
-    # Items` containers. Recount direct Item children and reindex their headers
-    # to keep mission.sqm valid.
-    $itemsMatches = [regex]::Matches($Content, '(?m)class\s+(?:Entities|Items)\s*\{')
-    for ($matchIndex = $itemsMatches.Count - 1; $matchIndex -ge 0; $matchIndex--) {
-        $itemsMatch = $itemsMatches[$matchIndex]
-        $openingBraceIndex = $Content.IndexOf('{', $itemsMatch.Index)
-        $depth = 0
-        $closingBraceIndex = -1
-        for ($charIndex = $openingBraceIndex; $charIndex -lt $Content.Length; $charIndex++) {
-            if ($Content[$charIndex] -eq '{') { $depth++ }
-            if ($Content[$charIndex] -eq '}') {
-                $depth--
-                if ($depth -eq 0) {
-                    $closingBraceIndex = $charIndex
-                    break
-                }
-            }
-        }
-        if ($closingBraceIndex -lt 0) { continue }
-
-        $itemsBlock = $Content.Substring($itemsMatch.Index, $closingBraceIndex - $itemsMatch.Index + 1)
-        $directItems = New-Object System.Collections.Generic.List[System.Text.RegularExpressions.Match]
-        $itemHeaders = [regex]::Matches($itemsBlock, '(?m)class\s+Item\d+\s*\{')
-        foreach ($header in $itemHeaders) {
-            $depthAtHeader = 0
-            for ($index = $itemsBlock.IndexOf('{') + 1; $index -lt $header.Index; $index++) {
-                if ($itemsBlock[$index] -eq '{') { $depthAtHeader++ }
-                if ($itemsBlock[$index] -eq '}') { $depthAtHeader-- }
-            }
-            if ($depthAtHeader -eq 0) { $directItems.Add($header) }
-        }
-
-        for ($index = $directItems.Count - 1; $index -ge 0; $index--) {
-            $header = $directItems[$index]
-            $itemsBlock = $itemsBlock.Remove($header.Index, $header.Length).Insert($header.Index, "class Item$index`n`t`t{")
-        }
-        $itemsBlock = [regex]::Replace($itemsBlock, '(?m)(^\s*items\s*=\s*)\d+;', ('${1}' + $directItems.Count + ';'), 1)
-        $Content = $Content.Substring(0, $itemsMatch.Index) + $itemsBlock + $Content.Substring($closingBraceIndex + 1)
-    }
-
-    return @{ Content = $Content; Count = $removedCount }
 }
 
 function Remove-ObsoleteAddonDependencies {
@@ -791,15 +701,20 @@ function Replace-ImagePaths($content) {
 }
 
 foreach ($file in $extraFileContents.Keys) {
-    $content = $extraFileContents[$file]
+    $original = $extraFileContents[$file].Text
+    $content = $original
     $content = Apply-StructuredLegacyRewrites $content
     $content = Replace-AllStringsCaseInsensitive $content $replacements
     $content = Apply-StructuredLegacyRewrites $content
     $content = Remove-LegacyLines $content
+    if ($content -ceq $original) {
+        Log-Message "${file}: no legacy calls found"
+        continue
+    }
     $filePath = Join-Path $MissionDir $file
     try {
-        $content | Set-Content -Path $filePath -Encoding UTF8 -ErrorAction Stop
-        Log-Message "$file updated successfully"
+        Write-GolText $filePath $content $extraFileContents[$file].Bom
+        Write-Action 'UPDATE' $file 'legacy script calls rewritten'
     } catch {
         Log-Message "Failed to save ${file}: $($_.Exception.Message)"
     }
@@ -812,11 +727,8 @@ $missionContent = $helipadConversion.Content
 if ($helipadConversion.Count -gt 0) {
     Log-Message "Converted $($helipadConversion.Count) Land_HelipadCivil_F object(s) to GOL_Helipad and cleared their init fields."
 }
-$moduleCleanup = Remove-ObsoleteEdenModules -Content $missionContent
-$missionContent = $moduleCleanup.Content
-if ($moduleCleanup.Count -gt 0) {
-    Log-Message "Removed $($moduleCleanup.Count) obsolete DAPS 3DEN module(s)."
-}
+# DAPS modules are deleted by the obsolete mod sweep (DAPS_ prefix), which
+# also renumbers items and removes sync links safely.
 $missionContent = Apply-StructuredLegacyRewrites $missionContent
 Log-Message "mission.sqm: structured rewrites done"
 
@@ -881,8 +793,8 @@ if ($descContent) {
     }
     $descContent = Remove-LegacyLines $descContent
     try {
-        $descContent | Set-Content -Path $descExtPath -Encoding UTF8 -ErrorAction Stop
-        Log-Message "Description.ext updated"
+        Write-GolText $descExtPath $descContent $descBom
+        Write-Action 'UPDATE' 'Description.ext' 'briefing name / author filled in'
     } catch {
         Log-Message "Failed to save Description.ext: $($_.Exception.Message)"
     }
@@ -891,13 +803,8 @@ if ($descContent) {
 # === Save mission.sqm ===
 try {
     Log-Message "Saving mission.sqm..."
-    $missionContent | Set-Content -Path $missionSqmPath -Encoding UTF8 -ErrorAction Stop
-    Log-Message "mission.sqm updated successfully"
+    Write-GolText $missionSqmPath $missionContent $missionFile.Bom
+    Write-Action 'UPDATE' 'mission.sqm' 'legacy classnames, inits and images rewritten'
 } catch {
     Log-Message "Failed to save mission.sqm: $($_.Exception.Message)"
 }
-
-Write-Host ""
-Write-Host "mission.sqm and retained files updated successfully!"
-Write-Host "(Description.ext was deleted - paste fresh copy from FW4 template)"
-Write-Host "Check undo_log.txt for details."

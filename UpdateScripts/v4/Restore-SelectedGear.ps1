@@ -21,15 +21,7 @@ $customGearDirectory = Join-Path $MissionDir "CustomGear"
 # known-safe mappings here; set false only when preserving legacy classes.
 $EnableCustomGearClassnameCleaner = $true
 
-function Log-Message {
-    param([string]$Message)
-
-    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - $Message"
-    Write-Host $line
-    if ($LogFile) {
-        Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
-    }
-}
+. (Join-Path $ScriptDir 'Common.ps1')
 
 function Set-GearFactionSetting {
     param(
@@ -110,7 +102,8 @@ if (-not (Test-Path -LiteralPath $customGearDirectory -PathType Container)) {
 }
 
 $missionSqmPath = Join-Path $MissionDir "mission.sqm"
-$missionContent = if (Test-Path -LiteralPath $missionSqmPath -PathType Leaf) { Get-Content -LiteralPath $missionSqmPath -Raw } else { $null }
+$missionFile = if (Test-Path -LiteralPath $missionSqmPath -PathType Leaf) { Read-GolText $missionSqmPath } else { $null }
+$missionContent = if ($missionFile) { $missionFile.Text } else { $null }
 $missionSqmChanged = $false
 $restores = @(
     @{ File = "CUSTOM-W.sqf"; Setting = "gw_gear_blufor"; Faction = "CUSTOM-W" },
@@ -128,16 +121,17 @@ foreach ($restore in $restores) {
     try {
         $destinationPath = Join-Path $customGearDirectory $fileName
         Copy-Item -LiteralPath $sourcePath -Destination $destinationPath -Force -ErrorAction Stop
-        $gearContent = Get-Content -LiteralPath $destinationPath -Raw
+        $gearFile = Read-GolText $destinationPath
+        $gearContent = $gearFile.Text
         $normalizedGearContent = Convert-LegacyTfarRadioGuards $gearContent
         if ($EnableCustomGearClassnameCleaner) {
             $normalizedGearContent = Convert-LegacyCustomGearClassnames $normalizedGearContent
         }
         if ($normalizedGearContent -ne $gearContent) {
-            Set-Content -LiteralPath $destinationPath -Value $normalizedGearContent -Encoding UTF8 -ErrorAction Stop
+            Write-GolText $destinationPath $normalizedGearContent $gearFile.Bom
             Log-Message "Applied custom-kit compatibility cleanup to CustomGear\$fileName."
         }
-        Log-Message "Restored selected legacy kit as CustomGear\$fileName."
+        Write-Action 'RESTORE' "CustomGear\$fileName" 'selected FW3 kit'
 
         if ($null -eq $missionContent) {
             Log-Message "Gear addon option was not updated: mission.sqm was not found."
@@ -148,7 +142,7 @@ foreach ($restore in $restores) {
         $missionContent = $result.Content
         if ($result.Updated) {
             $missionSqmChanged = $true
-            Log-Message "Updated $($restore.Setting) to $($restore.Faction) in mission.sqm."
+            Write-Action 'UPDATE' "$($restore.Setting) = $($restore.Faction)" 'mission.sqm'
         } else {
             Log-Message "Gear addon option warning: could not update $($restore.Setting) in mission.sqm."
         }
@@ -163,7 +157,7 @@ foreach ($restore in $restores) {
 
 if ($missionSqmChanged) {
     try {
-        Set-Content -LiteralPath $missionSqmPath -Value $missionContent -Encoding UTF8 -ErrorAction Stop
+        Write-GolText $missionSqmPath $missionContent $missionFile.Bom
         Log-Message "Saved updated GW Gear addon options to mission.sqm."
     } catch {
         Log-Message "Failed to save updated GW Gear addon options: $($_.Exception.Message)"

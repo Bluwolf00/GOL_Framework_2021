@@ -1,29 +1,29 @@
 param(
     [string[]]$FoldersToDelete,
-    [string]$LogFile
+    [string]$LogFile,
+    [string]$MissionDir
 )
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
-$MissionDir = Split-Path -Parent $ScriptDir
-if (-not (Test-Path -LiteralPath (Join-Path $MissionDir "mission.sqm")) -and (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $MissionDir) "mission.sqm"))) {
-    $MissionDir = Split-Path -Parent $MissionDir
+if (-not $MissionDir) {
+    $MissionDir = Split-Path -Parent $ScriptDir
+    if (-not (Test-Path -LiteralPath (Join-Path $MissionDir "mission.sqm")) -and (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $MissionDir) "mission.sqm"))) {
+        $MissionDir = Split-Path -Parent $MissionDir
+    }
 }
 Set-Location $MissionDir
 
-function Log-Message($msg) {
-    $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    "$timestamp - $msg" | Tee-Object -FilePath $LogFile -Append
-}
+. (Join-Path $ScriptDir 'Common.ps1')
 
 foreach ($folder in $FoldersToDelete) {
     $fullPath = Join-Path $MissionDir $folder
-    if (Test-Path $fullPath) {
+    if (Test-Path -LiteralPath $fullPath) {
         try {
-            Remove-Item -Path $fullPath -Recurse -Force
-            Log-Message "Deleted folder: $folder"
+            $count = @(Get-ChildItem -LiteralPath $fullPath -Recurse -File -Force).Count
+            Remove-Item -LiteralPath $fullPath -Recurse -Force -ErrorAction Stop
+            Write-Action 'DELETE' "$folder\" "$count file(s)"
         } catch {
-            $errMsg = $_.Exception.Message
-            Log-Message "Failed to delete folder ${folder}: ${errMsg}"
+            Write-Action 'ERROR' "Could not delete $folder\" $_.Exception.Message
         }
     }
 }
