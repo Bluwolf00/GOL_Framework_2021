@@ -17,10 +17,6 @@ if ($MissionDir) {
 $stagingDirectory = Join-Path $ScriptDir "SelectedGearBackups"
 $customGearDirectory = Join-Path $MissionDir "CustomGear"
 
-# Keep custom-kit class migrations isolated from the restore flow. Add future
-# known-safe mappings here; set false only when preserving legacy classes.
-$EnableCustomGearClassnameCleaner = $true
-
 . (Join-Path $ScriptDir 'Common.ps1')
 
 function Set-GearFactionSetting {
@@ -64,33 +60,6 @@ function Convert-LegacyTfarRadioGuards {
     )
 }
 
-function Convert-LegacyCustomGearClassnames {
-    param([string]$Content)
-
-    # Exact, known-safe legacy-to-supported replacements for restored custom kits.
-    # Do not use prefix stripping: each entry is a complete classname mapping.
-    $classnameReplacements = [ordered]@{
-        "hlc_rifle_M4" = "JCA_arifle_M4A1_black_F"
-        "hlc_rifle_CQBR" = "JCA_arifle_M4A1_short_black_F"
-        "hlc_rifle_m4m203" = "JCA_arifle_M4A1_GL_black_F"
-        "hlc_30rnd_556x45_SOST" = "GOL_30Rnd_556x45_AP45_Mixed_Red"
-        "hlc_30rnd_556x45_t" = "GOL_30Rnd_556x45_AP45_Tracer_Red"
-        "hlc_lmg_mk48mod1" = "GOL_weap_m249_pip"
-        "hlc_200Rnd_762x51_T_M60E4" = "GOL_rhsusf_200rnd_556x45_AP45_tracer_red"
-        "hlc_20Rnd_762x51_B_M14" = "ACE_20Rnd_762x51_Mk319_Mod_0_Mag"
-        "hlc_20Rnd_762x51_T_M14" = "ACE_20Rnd_762x51_Mag_Tracer"
-        "hlc_grip_pmvfg_black" = ""
-        "hlc_rifle_M1903A1_unertl" = "rhs_weap_t5000"
-        "hlc_5rnd_3006_1903" = "rhs_5Rnd_338lapua_t5000"
-    }
-
-    foreach ($legacyClassname in $classnameReplacements.Keys) {
-        $Content = $Content.Replace($legacyClassname, $classnameReplacements[$legacyClassname])
-    }
-
-    return $Content
-}
-
 if (-not (Test-Path -LiteralPath $stagingDirectory -PathType Container)) {
     Log-Message "Selected-kit restore skipped: no staged legacy kits were found."
     return
@@ -124,9 +93,6 @@ foreach ($restore in $restores) {
         $gearFile = Read-GolText $destinationPath
         $gearContent = $gearFile.Text
         $normalizedGearContent = Convert-LegacyTfarRadioGuards $gearContent
-        if ($EnableCustomGearClassnameCleaner) {
-            $normalizedGearContent = Convert-LegacyCustomGearClassnames $normalizedGearContent
-        }
         if ($normalizedGearContent -ne $gearContent) {
             Write-GolText $destinationPath $normalizedGearContent $gearFile.Bom
             Log-Message "Applied custom-kit compatibility cleanup to CustomGear\$fileName."
@@ -151,9 +117,8 @@ foreach ($restore in $restores) {
     }
 }
 
-# HLC is no longer part of the supported modset. Leave complete classnames in
-# restored kits; the Gear runtime sanitizer removes them as whole entries.
-# Stripping only HLC_ creates a different, invalid classname.
+# Banned gear (HLC) in the restored kits is replaced later by Convert-BannedGear.ps1
+# (weapon + matching magazines, see GearReplacements.psd1).
 
 if ($missionSqmChanged) {
     try {

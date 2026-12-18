@@ -5,6 +5,8 @@
 #   Addons         CfgPatches names stripped from mission.sqm addons[] and AddonsMetaData.
 #   AddonPrefixes  Same as Addons, but matched by CfgPatches name prefix.
 #   AddonSuffixes  Same as Addons, but matched by CfgPatches name suffix.
+#   AddonRenames   Old CfgPatches name = New CfgPatches name (mod renamed its addon). Renamed in mission.sqm
+#                  addons[] and AddonsMetaData (dropped there if the new name is already listed).
 #   Replace        Old classname = New classname (vanilla, or a kept mod for wrong names). Applied to mission.sqm objects
 #                  (type=, inventory, init strings) and all script files (*.sqf, *.hpp, *.ext ...).
 #                  Pylon loadouts are cleared on replaced mission.sqm objects (vanilla defaults are used).
@@ -61,7 +63,15 @@
         '_AltMun'           # Munitions Armoury (e.g. A3_Static_F_Destroyer_Ship_Gun_01_AltMun)
     )
 
+    AddonRenames = @{
+        'ACV'               = 'Peral_ACV'                          # ACV (lordPeral)
+    }
+
     Replace = @{
+        # ACV (lordPeral) - classes renamed with the Peral_ prefix
+        'ACV'               = 'Peral_ACV'
+        'ACV_30'            = 'Peral_ACV_30'
+
         # USAF Mod - Fighters
         'USAF_A10'          = 'B_Plane_CAS_01_dynamicLoadout_F'   # A-164 Wipeout
         'USAF_F22'          = 'B_Plane_Fighter_01_F'              # F/A-181 Black Wasp II (Jets DLC)

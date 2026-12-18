@@ -159,10 +159,12 @@ It detects the mission version by itself:
        Description.ext, CustomGear\ (only files that are missing)
     6. Checks init.sqf (see INIT.SQF below)
     7. Restores the staged kits as CustomGear\CUSTOM-W/E/I.sqf
-    8. Updates mission.sqm, spawnList.sqf, init.sqf and Description.ext
+    8. Converts legacy objects in mission.sqm (see LEGACY OBJECTS below)
+    9. Updates mission.sqm, spawnList.sqf, init.sqf and Description.ext
        in place (legacy calls, classnames, briefing name, author)
-    9. Repairs text damaged by older updaters (see REPAIR below)
-   10. Obsolete mod sweep (v4\ObsoleteMods, see below)
+   10. Repairs text damaged by older updaters (see REPAIR below)
+   11. Replaces banned gear in the CustomGear kits (see BANNED GEAR below)
+   12. Obsolete mod sweep (v4\ObsoleteMods, see below)
 
   Framework 4 mission -> REFRESH
     1. Backup (only if you said Yes)
@@ -171,7 +173,9 @@ It detects the mission version by itself:
        and adds missing CustomGear\ files
     4. Checks init.sqf (see INIT.SQF below)
     5. Repairs text damaged by older updaters (see REPAIR below)
-    6. Obsolete mod sweep
+    6. Replaces banned gear in the CustomGear kits (see BANNED GEAR below)
+    7. Converts legacy objects in mission.sqm (see LEGACY OBJECTS below)
+    8. Obsolete mod sweep
 
   REPAIR: older updater versions broke special characters (a trademark
   sign or dash turned into garbage like "a-hat, euro, ...") and renamed
@@ -180,6 +184,46 @@ It detects the mission version by itself:
 
   Your files are never replaced: CustomGear\, spawnList.sqf, mission.sqm,
   Description.ext (only replaced when migrating from Framework 3).
+
+LEGACY OBJECTS (mission.sqm)
+  Old Framework 3 objects are converted to their GOL / FW4 versions:
+    flag_west_1 / flag_east_1 / ..._1   -> GOL_Flag_Hellfish (staging)
+    flag_west_2 / flag_east_2 / ..._2   -> GOL_Flagpole_AAC
+      (their teleport actions and flag textures are removed - FW4 adds
+       them itself; other actions on the flags are kept)
+    Gear box (Box_NATO_Equip_F, "gearbox")       -> GOL_GearBox_<side>
+    Team box (Box_Syndicate_Ammo_F, "tiny_box")  -> GOL_TeamResupplybox_<side>
+    Specialist box (Box_Syndicate_Wps_F,
+      "tiny_box_special")                        -> GOL_SpecialistResupplybox_<side>
+    Squad box (B_supplyCrate_F, "small_box")     -> GOL_SquadResupplybox_<side>
+    Mobile service station (CargoNet_01_box_F)   -> GOL_MobileServiceStation
+    Service helipad (Land_HelipadCivil_F)        -> GOL_Helipad
+      <side> comes from the box's old init (west / east / independent).
+      The init is removed - the new boxes set themselves up.
+    Deleted: scoreboards and platoon roster billboards, ACE medical box
+      ("med_box"), Headlamp settings module, GOL_Arsenal_GL / _LMG logics.
+    vehicle_N, helicopter_N, jet_N, mhq_N: only the old OKS_Mechanized /
+      OKS_Helicopter / OKS_Jet calls are removed from the init.
+    Headless clients are named HC, HC2, HC3.
+    Spawn triggers with the old "player in vehicle" condition get the GW
+      ground / aircraft player check.
+  Anything it is not sure about is left alone and shown as WARN.
+  The list lives in v4\LegacyObjects.psd1.
+
+BANNED GEAR (CustomGear kits)
+  Banned mods (HLC) are replaced in every CustomGear\*.sqf kit:
+    Weapon  -> a supported weapon of the same type (AKM -> RHS AKM,
+               M4 -> RHS M4, Mk48 -> FN MAG, MP5 -> UK3CB MP5 ...)
+    Magazines of that weapon (_rifle_mag, _rifle_mag_tr ...) are ALWAYS
+               set to match the new weapon. If a kit had no own magazine
+               line for it, the two lines are added under the weapon.
+    Attachments (sights, grips, suppressors) -> empty
+    GL rounds (_glHE, _glsmokeX) -> RHS rounds, or empty
+  Weapon lists keep only options that take the same magazines.
+  An old magazine next to a weapon that was NOT banned gets that weapon's
+  magazines. When it has to guess from the caliber it says WARN - check
+  those in game. Anything it cannot fix is shown as WARN with file:line.
+  The list lives in v4\GearReplacements.psd1.
 
 INIT.SQF
   Has the line "Initialization script for FW." at the top

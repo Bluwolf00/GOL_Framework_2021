@@ -354,6 +354,8 @@ $backupStep = @{ Title = "Back up mission to $(Split-Path -Leaf $BackupDir)"; Cr
     }
 }
 $encodingStep = @{ Title = 'Repair text damaged by older updaters (special characters, renamed settings)'; Run = { Invoke-Step 'Repair-MissionText.ps1' @{ MissionDir = $MissionDir; LogFile = $LogFile } } }
+$legacyStep = @{ Title = 'Convert legacy objects (flags, crates, helipads, HCs, triggers)'; Run = { Invoke-Step 'Convert-LegacyObjects.ps1' @{ MissionDir = $MissionDir; LogFile = $LogFile } } }
+$gearStep = @{ Title = 'Replace banned gear in CustomGear kits (HLC)'; Run = { Invoke-Step 'Convert-BannedGear.ps1' @{ MissionDir = $MissionDir; LogFile = $LogFile } } }
 $sweepStep = @{ Title = 'Obsolete mod sweep (v4\ObsoleteMods)'; Run = {
         $sweep = Join-Path $ScriptDir 'ObsoleteMods\Remove-ObsoleteMods.ps1'
         if (-not (Test-Path -LiteralPath $sweep)) { Write-Action 'WARN' 'ObsoleteMods\ not found - sweep skipped'; return }
@@ -389,8 +391,11 @@ $Steps = if ($Mode -eq 'Migrate') {
     @{ Title = 'Copy FW4 template files'; Run = { Invoke-Step 'Copy-TemplateFiles.ps1' @{ MissionDir = $MissionDir; TemplateDir = $TemplateDir; Mode = 'Migrate'; LogFile = $LogFile } } }
     $initStep
     @{ Title = 'Restore selected kits into CustomGear'; Run = { Invoke-Step 'Restore-SelectedGear.ps1' @{ MissionDir = $MissionDir; LogFile = $LogFile } } }
+    # Before Process-MissionFiles: it strips the PlatoonRoster texture that identifies roster billboards.
+    $legacyStep
     @{ Title = 'Update mission.sqm, spawnList.sqf, init.sqf, Description.ext'; Run = { Invoke-Step 'Process-MissionFiles.ps1' @{ MissionDir = $MissionDir; LogFile = $LogFile } } }
     $encodingStep
+    $gearStep
     $sweepStep
 } else {
     if ($MakeBackup) { $backupStep }
@@ -398,6 +403,8 @@ $Steps = if ($Mode -eq 'Migrate') {
     @{ Title = 'Refresh core template files'; Run = { Invoke-Step 'Copy-TemplateFiles.ps1' @{ MissionDir = $MissionDir; TemplateDir = $TemplateDir; Mode = 'Refresh'; LogFile = $LogFile } } }
     $initStep
     $encodingStep
+    $gearStep
+    $legacyStep
     $sweepStep
 }
 

@@ -259,68 +259,6 @@ function Remove-LegacyLines($content) {
     return $content
 }
 
-function Convert-LegacyServiceHelipads {
-    param([string]$Content)
-
-    # mission.sqm object definitions are nested classes. Replace only the
-    # Land_HelipadCivil_F object blocks so unrelated init fields are untouched.
-    $itemMatches = [regex]::Matches($Content, '(?m)class\s+Item\d+\s*\{')
-    $convertedCount = 0
-
-    for ($matchIndex = $itemMatches.Count - 1; $matchIndex -ge 0; $matchIndex--) {
-        $itemMatch = $itemMatches[$matchIndex]
-        $openingBraceIndex = $Content.IndexOf('{', $itemMatch.Index)
-        if ($openingBraceIndex -lt 0) {
-            continue
-        }
-
-        $depth = 0
-        $inString = $false
-        $closingBraceIndex = -1
-        for ($charIndex = $openingBraceIndex; $charIndex -lt $Content.Length; $charIndex++) {
-            $character = $Content[$charIndex]
-            if ($character -eq '"') {
-                # Doubled quotes are escaped quotes in mission.sqm strings.
-                if ($inString -and $charIndex + 1 -lt $Content.Length -and $Content[$charIndex + 1] -eq '"') {
-                    $charIndex++
-                    continue
-                }
-                $inString = -not $inString
-                continue
-            }
-            if ($inString) {
-                continue
-            }
-            if ($character -eq '{') {
-                $depth++
-            } elseif ($character -eq '}') {
-                $depth--
-                if ($depth -eq 0) {
-                    $closingBraceIndex = $charIndex
-                    break
-                }
-            }
-        }
-
-        if ($closingBraceIndex -lt 0) {
-            continue
-        }
-
-        $blockLength = $closingBraceIndex - $itemMatch.Index + 1
-        $itemBlock = $Content.Substring($itemMatch.Index, $blockLength)
-        if ($itemBlock -notmatch 'type\s*=\s*"Land_HelipadCivil_F"\s*;') {
-            continue
-        }
-
-        $itemBlock = [regex]::Replace($itemBlock, 'type\s*=\s*"Land_HelipadCivil_F"\s*;', 'type="GOL_Helipad";')
-        $itemBlock = [regex]::Replace($itemBlock, '(?is)(\binit\s*=\s*")(?:(?:"")|[^"])*("\s*;)', '${1}${2}')
-        $Content = $Content.Substring(0, $itemMatch.Index) + $itemBlock + $Content.Substring($closingBraceIndex + 1)
-        $convertedCount++
-    }
-
-    return @{ Content = $Content; Count = $convertedCount }
-}
-
 function Remove-ObsoleteAddonDependencies {
     param([string]$Content)
 
@@ -722,11 +660,7 @@ foreach ($file in $extraFileContents.Keys) {
 
 # === Apply replacements and image path fixes to mission.sqm ===
 Log-Message "Processing mission.sqm rewrites..."
-$helipadConversion = Convert-LegacyServiceHelipads -Content $missionContent
-$missionContent = $helipadConversion.Content
-if ($helipadConversion.Count -gt 0) {
-    Log-Message "Converted $($helipadConversion.Count) Land_HelipadCivil_F object(s) to GOL_Helipad and cleared their init fields."
-}
+# Land_HelipadCivil_F -> GOL_Helipad is done by Convert-LegacyObjects.ps1 (LegacyObjects.psd1).
 # DAPS modules are deleted by the obsolete mod sweep (DAPS_ prefix), which
 # also renumbers items and removes sync links safely.
 $missionContent = Apply-StructuredLegacyRewrites $missionContent

@@ -156,6 +156,8 @@ function Initialize-DataSet {
     foreach ($k in $data.Replace.Keys) { $script:ReplaceMap[$k] = [string]$data.Replace[$k] }
 
     $script:AddonSet = [System.Collections.Generic.HashSet[string]]::new([string[]]@($data.Addons), $ci)
+    $script:AddonRenames = @{}
+    if ($data.AddonRenames) { foreach ($k in $data.AddonRenames.Keys) { $script:AddonRenames[$k] = [string]$data.AddonRenames[$k] } }
     $script:RemoveSet = [System.Collections.Generic.HashSet[string]]::new([string[]]@($data.RemoveClasses), $ci)
     $script:RemovePrefixes = [string[]]@($data.RemovePrefixes)
     $script:RemoveSuffixes = [string[]]@($data.RemoveSuffixes)
@@ -493,14 +495,22 @@ function Update-SqmText {
         $protected.Add(@($am.Index, ($am.Index + $am.Length)))
         $body = $am.Groups[1]
         $entries = [regex]::Matches($body.Value, '"((?:[^"]|"")*)"')
+        $present = @($entries | ForEach-Object { $_.Groups[1].Value })
         $keep = [System.Collections.Generic.List[string]]::new()
+        $renamedAny = $false
         foreach ($e in $entries) {
             $addon = $e.Groups[1].Value
             if (Test-ObsoleteAddon $addon) {
                 $addonLog[$addon] = [pscustomobject]@{ Line = (Get-LineNumber $starts ($body.Index + $e.Index)); Where = 'addons[]'; Mod = '' }
+            } elseif ($script:AddonRenames.ContainsKey($addon)) {
+                $new = $script:AddonRenames[$addon]
+                $renamedAny = $true
+                if ($present -notcontains $new -and $keep -notcontains $new) { $keep.Add($new) }
+                Write-Action -Action 'ADDON' -File $file -Line (Get-LineNumber $starts ($body.Index + $e.Index)) `
+                    -Subject "dependency '$addon' renamed to '$new' in addons[]" -OldClass $addon -NewClass $new
             } else { $keep.Add($addon) }
         }
-        if ($keep.Count -ne $entries.Count) {
+        if ($renamedAny -or $keep.Count -ne $entries.Count) {
             $nlStr = if ($Text.Contains("`r`n")) { "`r`n" } else { "`n" }
             $arrBody = ($keep | ForEach-Object { "`t`"$_`"" }) -join ",$nlStr"
             $newArr = if ($keep.Count) { "addons[]=$nlStr{$nlStr$arrBody$nlStr};" } else { 'addons[]={};' }
@@ -513,8 +523,23 @@ function Update-SqmText {
         $list = Find-Child $tree $meta 'List'
         if ($list -ge 0) {
             $removed = @{}
+            $metaNames = @($tree.Nodes[$list].Children | ForEach-Object { Get-DirectValue $tree $_ $script:RxClassName })
             foreach ($c in $tree.Nodes[$list].Children) {
                 $cls = Get-DirectValue $tree $c $script:RxClassName
+                if ($cls -and $script:AddonRenames.ContainsKey($cls)) {
+                    $new = $script:AddonRenames[$cls]
+                    $line = Get-LineNumber $starts $tree.Nodes[$c].Start
+                    if ($metaNames -contains $new) {
+                        $span = Get-BlockSpan $tree $c
+                        Add-Edit $edits $span[0] $span[1] ''
+                        $removed[$c] = $true
+                    } else {
+                        $g = (Find-Direct $tree $c $script:RxClassName).Groups[1]
+                        Add-Edit $edits $g.Index ($g.Index + $g.Length) $new
+                    }
+                    Write-Action -Action 'ADDON' -File $file -Line $line -Subject "dependency '$cls' renamed to '$new' in AddonsMetaData" -OldClass $cls -NewClass $new
+                    continue
+                }
                 if (-not $cls -or -not (Test-ObsoleteAddon $cls)) { continue }
                 $span = Get-BlockSpan $tree $c
                 Add-Edit $edits $span[0] $span[1] ''
@@ -675,8 +700,11 @@ function Get-RemainingHits {
     $found = $script:ReportRx.Matches($Text)
     if ($found.Count -eq 0) { return , $hits }
     $starts = [GolSqm.Parser]::LineStarts($Text)
+    # AddonsMetaData only holds mod display names (e.g. name="ACV") once obsolete addons are handled.
+    $meta = [regex]::Match($Text, '(?ms)^class AddonsMetaData\b.*?^\};')
     $byLine = [System.Collections.Generic.SortedDictionary[int, System.Collections.Generic.List[string]]]::new()
     foreach ($m in $found) {
+        if ($meta.Success -and $m.Index -ge $meta.Index -and $m.Index -lt ($meta.Index + $meta.Length)) { continue }
         $ln = [Array]::BinarySearch($starts, $m.Index)
         if ($ln -lt 0) { $ln = (-bnot $ln) - 1 }
         if (-not $byLine.ContainsKey($ln)) { $byLine[$ln] = [System.Collections.Generic.List[string]]::new() }
@@ -812,7 +840,7 @@ function Invoke-Mission {
     if ($c.Count -eq 0) {
         Write-Log '  No obsolete content found - nothing to do.' 'DarkGray'
     } else {
-        Write-Log ('  Result: {0} replaced, {1} deleted, {2} link(s) removed, {3} addon(s) removed, {4} text edit(s), {5} manual check(s) -> {6}' -f `
+        Write-Log ('  Result: {0} replaced, {1} deleted, {2} link(s) removed, {3} addon(s) removed/renamed, {4} text edit(s), {5} manual check(s) -> {6}' -f `
                 $row.Replaced, $row.Deleted, $row.Links, $row.Addons, $row.TextEdits, $row.Manual, $row.Status) 'White'
     }
 }
@@ -898,7 +926,7 @@ Write-Log ''
 Write-Log 'Legend: REPLACE      placed object swapped to its vanilla equivalent'
 Write-Log '        DELETE       placed object removed (no vanilla equivalent)'
 Write-Log '        UNLINK       sync / crew link to a deleted object removed'
-Write-Log '        ADDON        mod dependency removed from mission.sqm'
+Write-Log '        ADDON        mod dependency removed from (or renamed in) mission.sqm'
 Write-Log '        TEXT-REPLACE classname replaced inside text (inventory, init, scripts)'
 Write-Log '        LIST-DELETE  entry removed from a script array (e.g. spawnList.sqf)'
 Write-Log '        MANUAL       obsolete reference left in place - check it by hand'
